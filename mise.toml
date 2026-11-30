@@ -1,16 +1,13 @@
 [tools]
 git-cliff = "2.14.2"
 node = "26"
-"npm:web-ext" = "10"
-oxfmt = "0.80"
+# Binary releases; the npm backend needs per-tool dependency locks in .mise/
+"aqua:oxc-project/oxc/oxfmt" = "0.80"
 oxlint = "1"
 
-# CI installs npm tools with mise's default aube installer in locked mode, which
-# needs the dependency graphs that `mise lock` writes under .mise/locks/
-[settings]
-npm.package_manager = "aube"
-
 [vars]
+# web-ext only ships on npm, so it runs through npx instead of a mise tool
+web_ext = "npx --yes web-ext@10.8.0"
 web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts icons/icon.svg"
 
 [tasks.fmt]
@@ -26,7 +23,7 @@ run = "oxfmt --check"
 [tasks.lint]
 description = "Lint JavaScript with oxlint and validate the extension with web-ext"
 alias = "l"
-run = ["oxlint --deny-warnings", "web-ext lint {{vars.web_ext_ignore}}"]
+run = ["oxlint --deny-warnings", "{{vars.web_ext}} lint {{vars.web_ext_ignore}}"]
 
 [tasks.check]
 description = "Check formatting and lint"
@@ -42,7 +39,7 @@ depends = ["build:firefox", "build:chrome"]
 description = "Build an unsigned Firefox .xpi into web-ext-artifacts/"
 alias = "bf"
 depends = ["lint"]
-run = "web-ext build --overwrite-dest --filename 'jira-fix-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
+run = "{{vars.web_ext}} build --overwrite-dest --filename 'jira-fix-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
 
 [tasks."build:chrome"]
 description = "Build a Chrome .zip into web-ext-artifacts/"
@@ -50,13 +47,13 @@ alias = "bc"
 depends = ["lint"]
 run = [
     "node scripts/stage-chrome.mjs web-ext-artifacts/chrome",
-    "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'jira-fix-chrome-{version}.zip'",
+    "{{vars.web_ext}} build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'jira-fix-chrome-{version}.zip'",
 ]
 
 [tasks.sign]
 description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
 depends = ["lint"]
-run = "web-ext sign --channel=unlisted {{vars.web_ext_ignore}}"
+run = "{{vars.web_ext}} sign --channel=unlisted {{vars.web_ext_ignore}}"
 
 # cliff.toml falls back to GITHUB_REPOSITORY for links when the branch has no upstream
 [tasks.changelog]
