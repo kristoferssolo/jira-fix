@@ -1,6 +1,6 @@
 # jira-fix
 
-Firefox extension with quality-of-life fixes for Jira Cloud.
+Firefox and Chrome extension with quality-of-life fixes for Jira Cloud.
 
 ## Fixes
 
@@ -8,13 +8,33 @@ Firefox extension with quality-of-life fixes for Jira Cloud.
 
 ## Install
 
-Temporary (removed on restart): `about:debugging#/runtime/this-firefox`,
-"Load Temporary Add-on...", pick `manifest.json`.
+Download the file for your browser from the
+[latest release](https://github.com/kristoferssolo/jira-fix/releases/latest).
 
-Permanent: `mise run build` writes `web-ext-artifacts/jira-fix-<version>.xpi`.
-Set `xpinstall.signatures.required` to `false` in `about:config`, then use
-`about:addons`, gear icon, "Install Add-on From File...". Bump `version` in
-`manifest.json` before rebuilding an update.
+**Firefox:** drag `jira-fix-firefox-<version>.xpi` onto a Firefox window and
+click "Add".
 
-Browsers that enforce signing need `mise run sign` instead, with AMO API keys
-in `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`.
+**Chrome:** unzip `jira-fix-chrome-<version>.zip` somewhere permanent. Open
+`chrome://extensions`, turn on "Developer mode", click "Load unpacked", and
+pick the unzipped folder.
+
+Updates are manual. Firefox: drag the newer `.xpi` in. Chrome: unzip the
+newer release over the same folder and click the reload icon on the
+extension's card.
+
+## Development
+
+`mise run fmt` formats with oxfmt. `mise run lint` runs oxlint and
+`web-ext lint`. `mise run build` lints and writes both builds to
+`web-ext-artifacts/`. `mise run check` runs the format check and lint.
+Aliases: `f` fmt, `fc` fmt:check, `l` lint, `c` check, `b` build, `bf`
+build:firefox, `bc` build:chrome, for example `mise run b`.
+
+To release, bump `version` in `manifest.json`, commit, and push a matching
+`v<version>` tag. CI signs the Firefox build through AMO and attaches both
+builds to a GitHub release with notes from git-cliff. `mise run changelog`
+regenerates `CHANGELOG.md`; pass `--tag v<version>` to name unreleased
+changes.
+
+Signing needs the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets,
+from <https://addons.mozilla.org/developers/addon/api/key/>.

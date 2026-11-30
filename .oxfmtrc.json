@@ -1,0 +1,10 @@
+{
+    "tabWidth": 4,
+    "ignorePatterns": [".mise/locks/"],
+    "overrides": [
+        {
+            "files": ["*.yml", "*.yaml"],
+            "options": { "tabWidth": 2 }
+        }
+    ]
+}

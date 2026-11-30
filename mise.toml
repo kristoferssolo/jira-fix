@@ -1,20 +1,69 @@
 [tools]
+git-cliff = "2.14.2"
 node = "26"
 "npm:web-ext" = "10"
+oxfmt = "0.80"
+oxlint = "1"
+
+# CI installs npm tools with mise's default aube installer in locked mode, which
+# needs the dependency graphs that `mise lock` writes under .mise/locks/
+[settings]
+npm.package_manager = "aube"
 
 [vars]
-web_ext_ignore = "--ignore-files mise.toml mise.lock README.md"
+web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts"
+
+[tasks.fmt]
+description = "Format files with oxfmt"
+alias = "f"
+run = "oxfmt"
+
+[tasks."fmt:check"]
+description = "Check formatting with oxfmt"
+alias = "fc"
+run = "oxfmt --check"
 
 [tasks.lint]
-description = "Lint the extension"
-run = "web-ext lint {{vars.web_ext_ignore}}"
+description = "Lint JavaScript with oxlint and validate the extension with web-ext"
+alias = "l"
+run = ["oxlint --deny-warnings", "web-ext lint {{vars.web_ext_ignore}}"]
+
+[tasks.check]
+description = "Check formatting and lint"
+alias = "c"
+depends = ["fmt:check", "lint"]
 
 [tasks.build]
-description = "Build an unsigned .xpi into web-ext-artifacts/"
+description = "Build the Firefox .xpi and Chrome .zip into web-ext-artifacts/"
+alias = "b"
+depends = ["build:firefox", "build:chrome"]
+
+[tasks."build:firefox"]
+description = "Build an unsigned Firefox .xpi into web-ext-artifacts/"
+alias = "bf"
 depends = ["lint"]
-run = "web-ext build --overwrite-dest --filename 'jira-fix-{version}.xpi' {{vars.web_ext_ignore}}"
+run = "web-ext build --overwrite-dest --filename 'jira-fix-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
+
+[tasks."build:chrome"]
+description = "Build a Chrome .zip into web-ext-artifacts/"
+alias = "bc"
+depends = ["lint"]
+run = [
+    "node scripts/stage-chrome.mjs web-ext-artifacts/chrome",
+    "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'jira-fix-chrome-{version}.zip'",
+]
 
 [tasks.sign]
 description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
 depends = ["lint"]
 run = "web-ext sign --channel=unlisted {{vars.web_ext_ignore}}"
+
+# cliff.toml falls back to GITHUB_REPOSITORY for links when the branch has no upstream
+[tasks.changelog]
+description = "Regenerate CHANGELOG.md; pass --tag vX.Y.Z to name unreleased changes"
+run = """
+origin="$(git remote get-url origin 2>/dev/null || true)"
+repo="${origin#*github.com[:/]}"
+repo="${repo#443/}"
+GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-${repo%.git}}" git cliff --output CHANGELOG.md
+"""
