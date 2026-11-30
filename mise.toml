@@ -2,6 +2,7 @@
 node = "26"
 "npm:web-ext" = "10"
 oxfmt = "0.80"
+oxlint = "1"
 
 [vars]
 web_ext_ignore = "--ignore-files mise.toml mise.lock README.md scripts web-ext-artifacts"
@@ -15,8 +16,8 @@ description = "Check formatting with oxfmt"
 run = "oxfmt --check"
 
 [tasks.lint]
-description = "Lint the extension"
-run = "web-ext lint {{vars.web_ext_ignore}}"
+description = "Lint JavaScript with oxlint and validate the extension with web-ext"
+run = ["oxlint --deny-warnings", "web-ext lint {{vars.web_ext_ignore}}"]
 
 [tasks.build]
 description = "Build the Firefox .xpi and Chrome .zip into web-ext-artifacts/"

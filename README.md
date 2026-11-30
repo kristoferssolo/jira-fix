@@ -24,8 +24,9 @@ extension's card.
 
 ## Development
 
-`mise run fmt` formats with oxfmt. `mise run build` lints and writes both
-builds to `web-ext-artifacts/`.
+`mise run fmt` formats with oxfmt. `mise run lint` runs oxlint and
+`web-ext lint`. `mise run build` lints and writes both builds to
+`web-ext-artifacts/`.
 
 To release, bump `version` in `manifest.json`, commit, and push a matching
 `v<version>` tag. CI signs the Firefox build through AMO and attaches both
