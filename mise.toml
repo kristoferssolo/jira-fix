@@ -3,16 +3,28 @@ node = "26"
 "npm:web-ext" = "10"
 
 [vars]
-web_ext_ignore = "--ignore-files mise.toml mise.lock README.md"
+web_ext_ignore = "--ignore-files mise.toml mise.lock README.md scripts"
 
 [tasks.lint]
 description = "Lint the extension"
 run = "web-ext lint {{vars.web_ext_ignore}}"
 
 [tasks.build]
-description = "Build an unsigned .xpi into web-ext-artifacts/"
+description = "Build the Firefox .xpi and Chrome .zip into web-ext-artifacts/"
+depends = ["build:firefox", "build:chrome"]
+
+[tasks."build:firefox"]
+description = "Build an unsigned Firefox .xpi into web-ext-artifacts/"
 depends = ["lint"]
-run = "web-ext build --overwrite-dest --filename 'jira-fix-{version}.xpi' {{vars.web_ext_ignore}}"
+run = "web-ext build --overwrite-dest --filename 'jira-fix-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
+
+[tasks."build:chrome"]
+description = "Build a Chrome .zip into web-ext-artifacts/"
+depends = ["lint"]
+run = [
+    "node scripts/stage-chrome.mjs web-ext-artifacts/chrome",
+    "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'jira-fix-chrome-{version}.zip'",
+]
 
 [tasks.sign]
 description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
