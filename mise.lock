@@ -84,13 +84,18 @@ url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-win-x64.zip"
 
 [[tools."npm:web-ext"]]
 version = "10.8.0"
+aube = { path = ".mise/locks/npm-web-ext/10.8.0", digest = "sha256:4b8e2c17ad88ddfe055a548b9dc676906c5b703479f5dc0ea5d7f52069a54f09" }
 backend = "npm:web-ext"
 specifiers = ["10"]
 
 [[tools.oxfmt]]
 version = "0.80.0"
+aube = { path = ".mise/locks/oxfmt/0.80.0", digest = "sha256:fa6a6ae0fbf529982a681ada265799f34785c81627f2d3671cd17bfd44c11d9e" }
 backend = "npm:oxfmt"
 specifiers = ["0.80"]
+
+[tools.oxfmt.provenance]
+repository = "github.com/oxc-project/oxc"
 
 [[tools.oxlint]]
 version = "1.93.0"

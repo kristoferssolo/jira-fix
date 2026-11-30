@@ -5,6 +5,11 @@ node = "26"
 oxfmt = "0.80"
 oxlint = "1"
 
+# CI installs npm tools with mise's default aube installer in locked mode, which
+# needs the dependency graphs that `mise lock` writes under .mise/locks/
+[settings]
+npm.package_manager = "aube"
+
 [vars]
 web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts"
 
