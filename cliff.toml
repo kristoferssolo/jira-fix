@@ -39,9 +39,16 @@ conventional_commits = true
 filter_unconventional = true
 # Squash merges title the commit with the PR title and list the branch's
 # commits in the body, as "* type: summary" lines when there are several.
-# Each line is parsed as its own commit; the PR title and blank lines are
-# unconventional and filtered out
+# Each line is parsed as its own commit. Splitting must come first: the
+# default order parses and skips the whole message before splitting it
 split_commits = true
+processing_order = [
+    "split_commits",
+    "commit_preprocessors",
+    "conventional_commits",
+    "commit_parsers",
+    "link_parsers",
+]
 commit_preprocessors = [
     { pattern = "^\\* ", replace = "" },
     # Splitting detaches a breaking-change footer from its header, so the
@@ -59,9 +66,8 @@ commit_parsers = [
     { message = "^perf", group = "<!-- 3 -->Performance" },
     { message = "^refactor", group = "<!-- 4 -->Refactoring" },
     { message = "^docs", group = "<!-- 5 -->Documentation" },
-    # Not a catch-all: ".*" also matches the squash commit as a whole and
-    # skips every line split from it
-    { message = "^(build|chore|ci|style|test)", skip = true },
+    # Also drops PR titles and other unconventional lines
+    { message = ".*", skip = true },
 ]
 # Matches the tags that release.yml releases
 tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
