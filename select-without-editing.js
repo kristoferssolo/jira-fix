@@ -4,7 +4,8 @@
 // them when a second click follows, and replay the rest so a single click
 // still edits.
 {
-    const FIELD_SELECTOR = '[data-testid^="issue.views.field.rich-text."]';
+    // Rendered rich text: the description, other rich text fields, and comments
+    const CONTENT_SELECTOR = ".ak-renderer-document";
     const INTERACTIVE_SELECTOR = [
         "a",
         "button",
@@ -34,10 +35,16 @@
             clearTimeout(pendingClick);
             pendingClick = undefined;
 
+            // Confluence shares the domain but has no click-to-edit text
+            if (location.pathname.startsWith("/wiki")) return;
             const { target } = event;
             if (!(target instanceof Element)) return;
-            if (!target.closest(FIELD_SELECTOR)) return;
-            if (target.closest(INTERACTIVE_SELECTOR)) return;
+            const content = target.closest(CONTENT_SELECTOR);
+            if (!content) return;
+            // Only controls inside the text count. Jira wraps the whole read
+            // view in its own edit trigger, which can itself have a button role
+            const control = target.closest(INTERACTIVE_SELECTOR);
+            if (control && content.contains(control)) return;
 
             event.stopPropagation();
             if (event.detail > 1) return;
