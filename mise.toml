@@ -1,11 +1,12 @@
 [tools]
+git-cliff = "2.14.2"
 node = "26"
 "npm:web-ext" = "10"
 oxfmt = "0.80"
 oxlint = "1"
 
 [vars]
-web_ext_ignore = "--ignore-files mise.toml mise.lock README.md scripts web-ext-artifacts"
+web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts"
 
 [tasks.fmt]
 description = "Format files with oxfmt"
@@ -51,3 +52,13 @@ run = [
 description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
 depends = ["lint"]
 run = "web-ext sign --channel=unlisted {{vars.web_ext_ignore}}"
+
+# cliff.toml falls back to GITHUB_REPOSITORY for links when the branch has no upstream
+[tasks.changelog]
+description = "Regenerate CHANGELOG.md; pass --tag vX.Y.Z to name unreleased changes"
+run = """
+origin="$(git remote get-url origin 2>/dev/null || true)"
+repo="${origin#*github.com[:/]}"
+repo="${repo#443/}"
+GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-${repo%.git}}" git cliff --output CHANGELOG.md
+"""

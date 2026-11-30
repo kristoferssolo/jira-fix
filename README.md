@@ -32,6 +32,9 @@ build:firefox, `bc` build:chrome, for example `mise run b`.
 
 To release, bump `version` in `manifest.json`, commit, and push a matching
 `v<version>` tag. CI signs the Firefox build through AMO and attaches both
-builds to a GitHub release. Signing needs the `AMO_JWT_ISSUER` and
-`AMO_JWT_SECRET` repository secrets, from
-<https://addons.mozilla.org/developers/addon/api/key/>.
+builds to a GitHub release with notes from git-cliff. `mise run changelog`
+regenerates `CHANGELOG.md`; pass `--tag v<version>` to name unreleased
+changes.
+
+Signing needs the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets,
+from <https://addons.mozilla.org/developers/addon/api/key/>.
