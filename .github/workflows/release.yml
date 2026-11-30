@@ -39,7 +39,7 @@ jobs:
           WEB_EXT_ARTIFACTS_DIR: web-ext-artifacts/signed
         run: |
           mise run sign
-          mv web-ext-artifacts/signed/*.xpi "web-ext-artifacts/jira-fix-firefox-${GITHUB_REF_NAME#v}.xpi"
+          mv web-ext-artifacts/signed/*.xpi "web-ext-artifacts/quiet-jira-firefox-${GITHUB_REF_NAME#v}.xpi"
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "Jira Fix",
+    "name": "Quiet Jira",
     "version": "0.0.1",
     "description": "Quality-of-life fixes for Jira Cloud.",
     "icons": {
