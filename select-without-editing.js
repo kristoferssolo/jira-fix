@@ -30,14 +30,16 @@
         (event) => {
             // Replayed clicks are untrusted and must reach Jira
             if (!event.isTrusted) return;
+            // Any later click, including one elsewhere, cancels a held edit
+            clearTimeout(pendingClick);
+            pendingClick = undefined;
+
             const { target } = event;
             if (!(target instanceof Element)) return;
             if (!target.closest(FIELD_SELECTOR)) return;
             if (target.closest(INTERACTIVE_SELECTOR)) return;
 
             event.stopPropagation();
-            clearTimeout(pendingClick);
-            pendingClick = undefined;
             if (event.detail > 1) return;
 
             const replay = new MouseEvent(event.type, event);
