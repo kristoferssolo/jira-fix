@@ -24,17 +24,18 @@ extension's card.
 
 ## Development
 
-`mise run fmt` formats with oxfmt. `mise run lint` runs oxlint and
-`web-ext lint`. `mise run build` lints and writes both builds to
-`web-ext-artifacts/`. `mise run check` runs the format check and lint.
-Aliases: `f` fmt, `fc` fmt:check, `l` lint, `c` check, `b` build, `bf`
-build:firefox, `bc` build:chrome, for example `mise run b`.
+| `mise run`      | Alias | Does                                           |
+| --------------- | ----- | ---------------------------------------------- |
+| `fmt`           | `f`   | Format with oxfmt                              |
+| `fmt:check`     | `fc`  | Check formatting                               |
+| `lint`          | `l`   | oxlint and `web-ext lint`                      |
+| `check`         | `c`   | `fmt:check` and `lint`                         |
+| `build`         | `b`   | Both builds into `web-ext-artifacts/`          |
+| `build:firefox` | `bf`  | Unsigned `.xpi`                                |
+| `build:chrome`  | `bc`  | `.zip`                                         |
+| `changelog`     |       | Regenerate `CHANGELOG.md` (`--tag v<version>`) |
 
-To release, bump `version` in `manifest.json`, commit, and push a matching
-`v<version>` tag. CI signs the Firefox build through AMO and attaches both
-builds to a GitHub release with notes from git-cliff. `mise run changelog`
-regenerates `CHANGELOG.md`; pass `--tag v<version>` to name unreleased
-changes.
-
-Signing needs the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets,
-from <https://addons.mozilla.org/developers/addon/api/key/>.
+Release: bump `version` in `manifest.json`, commit, push tag `v<version>`. CI
+signs the Firefox build and publishes both to a GitHub release. Signing needs
+the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` secrets from
+[AMO API keys](https://addons.mozilla.org/developers/addon/api/key/).
