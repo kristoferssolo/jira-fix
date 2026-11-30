@@ -7,7 +7,8 @@ Firefox and Chrome extension with quality-of-life fixes for Jira Cloud.
 - Auto-expands issue descriptions by clicking "Show full description".
 - Double- and triple-clicking text in the description and other rich text
   fields selects it instead of opening the editor. A single click still edits,
-  after a short delay.
+  after a 500 ms delay. This assumes the default OS double-click speed; with a
+  slower setting, a slow double-click can still open the editor.
 
 ## Install
 
