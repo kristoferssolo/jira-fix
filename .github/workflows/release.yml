@@ -45,5 +45,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES_PATH: ${{ runner.temp }}/release-notes.md
         run: >-
-          gh release create "$GITHUB_REF_NAME" --notes-file "$NOTES_PATH"
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$NOTES_PATH"
           web-ext-artifacts/*.xpi web-ext-artifacts/*.zip
