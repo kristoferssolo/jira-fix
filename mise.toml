@@ -42,7 +42,7 @@ depends = ["build:firefox", "build:chrome"]
 description = "Build an unsigned Firefox .xpi into web-ext-artifacts/"
 alias = "bf"
 depends = ["lint"]
-run = "web-ext build --overwrite-dest --filename 'jira-fix-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
+run = "web-ext build --overwrite-dest --filename 'quiet-jira-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
 
 [tasks."build:chrome"]
 description = "Build a Chrome .zip into web-ext-artifacts/"
@@ -50,7 +50,7 @@ alias = "bc"
 depends = ["lint"]
 run = [
     "node scripts/stage-chrome.mjs web-ext-artifacts/chrome",
-    "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'jira-fix-chrome-{version}.zip'",
+    "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'quiet-jira-chrome-{version}.zip'",
 ]
 
 [tasks.sign]

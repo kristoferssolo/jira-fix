@@ -1,4 +1,4 @@
-# jira-fix
+# Quiet Jira
 
 Firefox and Chrome extension with quality-of-life fixes for Jira Cloud.
 
@@ -15,10 +15,10 @@ Firefox and Chrome extension with quality-of-life fixes for Jira Cloud.
 Download the file for your browser from the
 [latest release](https://github.com/kristoferssolo/jira-fix/releases/latest).
 
-**Firefox:** drag `jira-fix-firefox-<version>.xpi` onto a Firefox window and
+**Firefox:** drag `quiet-jira-firefox-<version>.xpi` onto a Firefox window and
 click "Add".
 
-**Chrome:** unzip `jira-fix-chrome-<version>.zip` somewhere permanent. Open
+**Chrome:** unzip `quiet-jira-chrome-<version>.zip` somewhere permanent. Open
 `chrome://extensions`, turn on "Developer mode", click "Load unpacked", and
 pick the unzipped folder.
 

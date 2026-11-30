@@ -23,7 +23,7 @@ jobs:
       - run: mise run build
       - uses: actions/upload-artifact@v7
         with:
-          name: jira-fix
+          name: quiet-jira
           path: |
             web-ext-artifacts/*.xpi
             web-ext-artifacts/*.zip
