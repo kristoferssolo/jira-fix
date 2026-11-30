@@ -9,27 +9,38 @@ web_ext_ignore = "--ignore-files mise.toml mise.lock README.md scripts web-ext-a
 
 [tasks.fmt]
 description = "Format files with oxfmt"
+alias = "f"
 run = "oxfmt"
 
 [tasks."fmt:check"]
 description = "Check formatting with oxfmt"
+alias = "fc"
 run = "oxfmt --check"
 
 [tasks.lint]
 description = "Lint JavaScript with oxlint and validate the extension with web-ext"
+alias = "l"
 run = ["oxlint --deny-warnings", "web-ext lint {{vars.web_ext_ignore}}"]
+
+[tasks.check]
+description = "Check formatting and lint"
+alias = "c"
+depends = ["fmt:check", "lint"]
 
 [tasks.build]
 description = "Build the Firefox .xpi and Chrome .zip into web-ext-artifacts/"
+alias = "b"
 depends = ["build:firefox", "build:chrome"]
 
 [tasks."build:firefox"]
 description = "Build an unsigned Firefox .xpi into web-ext-artifacts/"
+alias = "bf"
 depends = ["lint"]
 run = "web-ext build --overwrite-dest --filename 'jira-fix-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
 
 [tasks."build:chrome"]
 description = "Build a Chrome .zip into web-ext-artifacts/"
+alias = "bc"
 depends = ["lint"]
 run = [
     "node scripts/stage-chrome.mjs web-ext-artifacts/chrome",
