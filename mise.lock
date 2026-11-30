@@ -39,3 +39,8 @@ url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-win-x64.zip"
 version = "10.8.0"
 backend = "npm:web-ext"
 specifiers = ["10"]
+
+[[tools.oxfmt]]
+version = "0.80.0"
+backend = "npm:oxfmt"
+specifiers = ["0.80"]

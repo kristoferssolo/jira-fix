@@ -24,7 +24,4 @@ const files = new Set(
 
 rmSync(stageDir, { recursive: true, force: true });
 for (const file of files) cpSync(file, join(stageDir, file));
-writeFileSync(
-    join(stageDir, "manifest.json"),
-    `${JSON.stringify(manifest, null, 4)}\n`,
-);
+writeFileSync(join(stageDir, "manifest.json"), `${JSON.stringify(manifest, null, 4)}\n`);

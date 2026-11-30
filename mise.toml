@@ -1,9 +1,18 @@
 [tools]
 node = "26"
 "npm:web-ext" = "10"
+oxfmt = "0.80"
 
 [vars]
 web_ext_ignore = "--ignore-files mise.toml mise.lock README.md scripts web-ext-artifacts"
+
+[tasks.fmt]
+description = "Format files with oxfmt"
+run = "oxfmt"
+
+[tasks."fmt:check"]
+description = "Check formatting with oxfmt"
+run = "oxfmt --check"
 
 [tasks.lint]
 description = "Lint the extension"

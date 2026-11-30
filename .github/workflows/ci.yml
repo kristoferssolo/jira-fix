@@ -16,6 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@v5
+      - run: mise run fmt:check
       - run: mise run build
       - uses: actions/upload-artifact@v7
         with:
