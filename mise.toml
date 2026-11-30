@@ -1,0 +1,20 @@
+[tools]
+node = "26"
+"npm:web-ext" = "10"
+
+[vars]
+web_ext_ignore = "--ignore-files mise.toml mise.lock README.md"
+
+[tasks.lint]
+description = "Lint the extension"
+run = "web-ext lint {{vars.web_ext_ignore}}"
+
+[tasks.build]
+description = "Build an unsigned .xpi into web-ext-artifacts/"
+depends = ["lint"]
+run = "web-ext build --overwrite-dest --filename 'jira-fix-{version}.xpi' {{vars.web_ext_ignore}}"
+
+[tasks.sign]
+description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
+depends = ["lint"]
+run = "web-ext sign --channel=unlisted {{vars.web_ext_ignore}}"
