@@ -20,13 +20,11 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           version: 2026.11.15
-      - name: Check tag matches manifest version
+      # The tag is the release version; manifest.json keeps a placeholder
+      - name: Set manifest version from tag
         run: |
-          manifest_version=$(node -p 'require("./manifest.json").version')
-          if [ "v$manifest_version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match manifest.json version $manifest_version"
-            exit 1
-          fi
+          jq --arg version "${GITHUB_REF_NAME#v}" '.version = $version' manifest.json > "$RUNNER_TEMP/manifest.json"
+          mv "$RUNNER_TEMP/manifest.json" manifest.json
       - name: Generate release notes
         env:
           NOTES_PATH: ${{ runner.temp }}/release-notes.md

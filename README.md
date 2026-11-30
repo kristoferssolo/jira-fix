@@ -43,7 +43,7 @@ instead of replacing it.
 | `build:chrome`  | `bc`  | `.zip`                                         |
 | `changelog`     |       | Regenerate `CHANGELOG.md` (`--tag v<version>`) |
 
-Release: bump `version` in `manifest.json`, commit, push tag `v<version>`. CI
+Release: push tag `v<version>`. CI sets that version in `manifest.json`,
 signs the Firefox build and publishes both to a GitHub release. Signing needs
 the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` secrets from
 [AMO API keys](https://addons.mozilla.org/developers/addon/api/key/).
