@@ -38,3 +38,8 @@ extension's card.
 | `build:firefox` | `bf`  | Unsigned `.xpi`                                |
 | `build:chrome`  | `bc`  | `.zip`                                         |
 | `changelog`     |       | Regenerate `CHANGELOG.md` (`--tag v<version>`) |
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT) at your option.
