@@ -11,7 +11,9 @@ oxlint = "1"
 npm.package_manager = "aube"
 
 [vars]
-web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts icons/icon.svg"
+source_dir = "src"
+# icon.svg is the source art for the PNG icons, so it stays out of the package
+web_ext_args = "--source-dir {{vars.source_dir}} --ignore-files icons/icon.svg"
 
 [tasks.fmt]
 description = "Format files with oxfmt"
@@ -26,7 +28,7 @@ run = "oxfmt --check"
 [tasks.lint]
 description = "Lint JavaScript with oxlint and validate the extension with web-ext"
 alias = "l"
-run = ["oxlint --deny-warnings", "web-ext lint {{vars.web_ext_ignore}}"]
+run = ["oxlint --deny-warnings", "web-ext lint {{vars.web_ext_args}}"]
 
 [tasks.check]
 description = "Check formatting and lint"
@@ -42,21 +44,21 @@ depends = ["build:firefox", "build:chrome"]
 description = "Build an unsigned Firefox .xpi into web-ext-artifacts/"
 alias = "bf"
 depends = ["lint"]
-run = "web-ext build --overwrite-dest --filename 'quiet-jira-firefox-{version}.xpi' {{vars.web_ext_ignore}}"
+run = "web-ext build --overwrite-dest --filename 'quiet-jira-firefox-{version}.xpi' {{vars.web_ext_args}}"
 
 [tasks."build:chrome"]
 description = "Build a Chrome .zip into web-ext-artifacts/"
 alias = "bc"
 depends = ["lint"]
 run = [
-    "node scripts/stage-chrome.mjs web-ext-artifacts/chrome",
+    "node scripts/stage-chrome.mjs {{vars.source_dir}} web-ext-artifacts/chrome",
     "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'quiet-jira-chrome-{version}.zip'",
 ]
 
 [tasks.sign]
 description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
 depends = ["lint"]
-run = "web-ext sign --channel=unlisted {{vars.web_ext_ignore}}"
+run = "web-ext sign --channel=unlisted {{vars.web_ext_args}}"
 
 # cliff.toml falls back to GITHUB_REPOSITORY for links when the branch has no upstream
 [tasks.changelog]
