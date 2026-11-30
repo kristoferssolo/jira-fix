@@ -4,7 +4,16 @@
 // them when a second click follows, and replay the rest so a single click
 // still edits.
 {
-    const FIELD_SELECTOR = '[data-testid^="issue.views.field.rich-text."]';
+    // Jira's click-to-edit rich text fields, such as the description. Several
+    // markers from Jira's bundle, so one renamed test ID does not break the
+    // match. Read-only rich text, such as comments, has none of them
+    const FIELD_SELECTOR = [
+        '[data-testid^="issue.views.field.rich-text."]',
+        '[data-component-selector="jira-issue-view-rich-text-inline-edit-view-container"]',
+        '[data-testid="issue-field-inline-edit-read-view-container.ui.container"]',
+    ].join(",");
+    // The rendered text inside a field
+    const CONTENT_SELECTOR = ".ak-renderer-document";
     const INTERACTIVE_SELECTOR = [
         "a",
         "button",
@@ -36,8 +45,12 @@
 
             const { target } = event;
             if (!(target instanceof Element)) return;
-            if (!target.closest(FIELD_SELECTOR)) return;
-            if (target.closest(INTERACTIVE_SELECTOR)) return;
+            const content = target.closest(CONTENT_SELECTOR);
+            if (!content?.closest(FIELD_SELECTOR)) return;
+            // Only controls inside the text count. Jira wraps the whole read
+            // view in its own edit trigger, which can itself have a button role
+            const control = target.closest(INTERACTIVE_SELECTOR);
+            if (control && content.contains(control)) return;
 
             event.stopPropagation();
             if (event.detail > 1) return;
