@@ -11,7 +11,7 @@ oxlint = "1"
 npm.package_manager = "aube"
 
 [vars]
-web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts"
+web_ext_ignore = "--ignore-files mise.toml mise.lock README.md CHANGELOG.md cliff.toml scripts web-ext-artifacts icons/icon.svg"
 
 [tasks.fmt]
 description = "Format files with oxfmt"
