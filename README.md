@@ -22,6 +22,10 @@ Updates are manual. Firefox: drag the newer `.xpi` in. Chrome: unzip the
 newer release over the same folder and click the reload icon on the
 extension's card.
 
+Upgrading Firefox from v0.1.0: remove the old add-on in `about:addons` first.
+Later versions use a new add-on ID, so the new `.xpi` installs alongside it
+instead of replacing it.
+
 ## Development
 
 `mise run fmt` formats with oxfmt. `mise run lint` runs oxlint and
