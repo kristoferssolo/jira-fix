@@ -12,6 +12,7 @@
     "content_scripts": [
         {
             "matches": ["https://*.atlassian.net/*"],
+            "exclude_matches": ["https://*.atlassian.net/wiki/*"],
             "js": ["content.js", "select-without-editing.js"],
             "run_at": "document_idle"
         }
