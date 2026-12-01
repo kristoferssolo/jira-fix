@@ -1,0 +1,11 @@
+{
+    "categories": {
+        "firefox": ["other"]
+    },
+    "summary": {
+        "en-US": "Quality-of-life fixes for Jira Cloud."
+    },
+    "version": {
+        "license": "MIT"
+    }
+}

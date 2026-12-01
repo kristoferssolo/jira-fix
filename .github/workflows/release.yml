@@ -32,18 +32,48 @@ jobs:
       - run: mise run build:chrome
       # AMO rejects a version it has already signed, so a rerun after this
       # step succeeded needs a version bump
-      - name: Sign Firefox add-on
+      - name: Submit Firefox add-on to AMO
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-          WEB_EXT_ARTIFACTS_DIR: web-ext-artifacts/signed
-        run: |
-          mise run sign
-          mv web-ext-artifacts/signed/*.xpi "web-ext-artifacts/quiet-jira-firefox-${GITHUB_REF_NAME#v}.xpi"
+        run: mise run sign
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES_PATH: ${{ runner.temp }}/release-notes.md
         run: >-
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$NOTES_PATH"
-          web-ext-artifacts/*.xpi web-ext-artifacts/*.zip
+          web-ext-artifacts/*.zip
+
+  # A separate job so a failed store submission can be rerun without signing
+  # the same version on AMO again. The API cannot create items, so this skips
+  # until the first version is uploaded by hand and CWS_EXTENSION_ID is set.
+  chrome-web-store:
+    needs: release
+    if: vars.CWS_EXTENSION_ID != ''
+    # Publish acts on the item's latest upload, so overlapping runs could
+    # submit each other's package. queue: max keeps every pending submission
+    # instead of letting a later arrival replace one
+    concurrency:
+      group: chrome-web-store
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download Chrome package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          --pattern 'quiet-jira-chrome-*.zip' --dir "$RUNNER_TEMP"
+      - name: Submit to the Chrome Web Store
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: scripts/publish-chrome.sh "$RUNNER_TEMP/quiet-jira-chrome-${GITHUB_REF_NAME#v}.zip"
