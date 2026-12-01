@@ -20,14 +20,17 @@ const settledButtons = new WeakSet();
 
 let retryTimer;
 
+function isExpandButton(button) {
+    return EXPAND_LABELS.has(button.textContent?.trim().toLowerCase());
+}
+
 function expandDescriptions() {
     let pending = false;
     const now = performance.now();
     for (const button of document.querySelectorAll(BUTTON_SELECTOR)) {
         if (settledButtons.has(button)) continue;
         const record = clicks.get(button);
-        const label = button.textContent?.trim().toLowerCase();
-        if (!label || !EXPAND_LABELS.has(label)) {
+        if (!isExpandButton(button)) {
             if (record) settledButtons.add(button);
             continue;
         }
@@ -57,14 +60,15 @@ function scheduleExpand() {
     });
 }
 
-// The user's own click hands the button over to them, so a collapse made
-// before the next scan is not undone by a retry
+// A user's collapse settles the button at once, so a retry before the next
+// scan cannot undo it. An expand click does not, because Jira ignores it
+// until hydration and the retries must continue
 window.addEventListener(
     "click",
     (event) => {
         if (!event.isTrusted || !(event.target instanceof Element)) return;
         const button = event.target.closest(BUTTON_SELECTOR);
-        if (button) settledButtons.add(button);
+        if (button && !isExpandButton(button)) settledButtons.add(button);
     },
     true,
 );
