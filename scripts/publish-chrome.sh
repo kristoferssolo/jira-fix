@@ -59,5 +59,14 @@ if [[ $upload_state != SUCCEEDED ]]; then
     exit 1
 fi
 
-request --header "$auth_header" --header "Content-Type: application/json" --data '{}' \
-    "$api_url/v2/$item_path:publish" | jq .
+response="$(request --header "$auth_header" --header "Content-Type: application/json" --data '{}' \
+    "$api_url/v2/$item_path:publish")"
+jq . <<<"$response"
+# A successful HTTP response can still carry REJECTED or CANCELLED
+case "$(jq -r .state <<<"$response")" in
+PENDING_REVIEW | STAGED | PUBLISHED | PUBLISHED_TO_TESTERS) ;;
+*)
+    echo "submission was not accepted" >&2
+    exit 1
+    ;;
+esac
