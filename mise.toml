@@ -55,10 +55,13 @@ run = [
     "web-ext build --source-dir web-ext-artifacts/chrome --overwrite-dest --filename 'quiet-jira-chrome-{version}.zip'",
 ]
 
+# Listed versions can sit in AMO's review queue, so this submits without
+# waiting, and AMO publishes the version once it is approved. AMO requires a
+# license on listed versions, which amo-metadata.json sets
 [tasks.sign]
-description = "Sign an unlisted .xpi via AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
+description = "Submit a listed version to AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
 depends = ["lint"]
-run = "web-ext sign --channel=unlisted {{vars.web_ext_args}}"
+run = "web-ext sign --channel=listed --amo-metadata amo-metadata.json --approval-timeout 0 {{vars.web_ext_args}}"
 
 # cliff.toml falls back to GITHUB_REPOSITORY for links when the branch has no upstream
 [tasks.changelog]
