@@ -47,3 +47,29 @@ jobs:
         run: >-
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$NOTES_PATH"
           web-ext-artifacts/*.xpi web-ext-artifacts/*.zip
+
+  # A separate job so a failed store submission can be rerun without signing
+  # the same version on AMO again. The API cannot create items, so this skips
+  # until the first version is uploaded by hand and CWS_EXTENSION_ID is set.
+  chrome-web-store:
+    needs: release
+    if: vars.CWS_EXTENSION_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download Chrome package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          --pattern 'quiet-jira-chrome-*.zip' --dir "$RUNNER_TEMP"
+      - name: Submit to the Chrome Web Store
+        env:
+          CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: scripts/publish-chrome.sh "$RUNNER_TEMP/quiet-jira-chrome-${GITHUB_REF_NAME#v}.zip"
