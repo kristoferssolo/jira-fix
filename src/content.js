@@ -5,33 +5,36 @@ const EXPAND_LABELS = new Set(["show full description"]);
 
 // Jira server-renders the issue view, so the button can exist before React
 // hydrates it, and a click before then does nothing. Keep clicking until the
-// label changes, at most once per RETRY_MS and for up to GIVE_UP_MS
+// label changes, at most once per RETRY_MS. The cap counts clicks rather than
+// time because hidden tabs pause animation frames, and with them all scans
 const RETRY_MS = 250;
-const GIVE_UP_MS = 15_000;
+const MAX_CLICKS = 60;
 
-// First and latest click time per button
+const BUTTON_SELECTOR = 'button, [role="button"]';
+
+// Click count and latest click time per button
 const clicks = new WeakMap();
-// Buttons that expanded after a click, so a later "Hide full description" by
-// the user sticks until Jira renders a fresh button
-const expandedButtons = new WeakSet();
+// Buttons that expanded after a click or that the user clicked, so a later
+// "Hide full description" by the user sticks until Jira renders a fresh button
+const settledButtons = new WeakSet();
 
 let retryTimer;
 
 function expandDescriptions() {
     let pending = false;
     const now = performance.now();
-    for (const button of document.querySelectorAll('button, [role="button"]')) {
-        if (expandedButtons.has(button)) continue;
+    for (const button of document.querySelectorAll(BUTTON_SELECTOR)) {
+        if (settledButtons.has(button)) continue;
         const record = clicks.get(button);
         const label = button.textContent?.trim().toLowerCase();
         if (!label || !EXPAND_LABELS.has(label)) {
-            if (record) expandedButtons.add(button);
+            if (record) settledButtons.add(button);
             continue;
         }
-        if (record && now - record.firstAt > GIVE_UP_MS) continue;
+        if (record && record.count >= MAX_CLICKS) continue;
         pending = true;
         if (record && now - record.lastAt < RETRY_MS) continue;
-        clicks.set(button, { firstAt: record?.firstAt ?? now, lastAt: now });
+        clicks.set(button, { count: (record?.count ?? 0) + 1, lastAt: now });
         button.click();
     }
     if (pending && retryTimer === undefined) {
@@ -53,6 +56,18 @@ function scheduleExpand() {
         expandDescriptions();
     });
 }
+
+// The user's own click hands the button over to them, so a collapse made
+// before the next scan is not undone by a retry
+window.addEventListener(
+    "click",
+    (event) => {
+        if (!event.isTrusted || !(event.target instanceof Element)) return;
+        const button = event.target.closest(BUTTON_SELECTOR);
+        if (button) settledButtons.add(button);
+    },
+    true,
+);
 
 new MutationObserver(scheduleExpand).observe(document.body, {
     childList: true,
