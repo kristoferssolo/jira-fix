@@ -51,6 +51,11 @@ jobs:
   chrome-web-store:
     needs: release
     if: vars.CWS_EXTENSION_ID != ''
+    # Publish acts on the item's latest upload, so overlapping runs could
+    # submit each other's package. A newer queued run replaces an older one
+    concurrency:
+      group: chrome-web-store
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
