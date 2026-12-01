@@ -57,7 +57,8 @@ run = [
 
 # Listed versions can sit in AMO's review queue, so this submits without
 # waiting, and AMO publishes the version once it is approved. AMO requires a
-# license on listed versions, which amo-metadata.json sets
+# summary, categories, and license for listed versions. amo-metadata.json sets
+# them on every submission, overriding edits made in the Developer Hub
 [tasks.sign]
 description = "Submit a listed version to AMO; needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET"
 depends = ["lint"]
